@@ -1,5 +1,7 @@
-const WEATHER_API_URL = "https://api.openweathermap.org/data/2.5";
-const GEOCODING_API_URL = "https://api.openweathermap.org/geo/1.0";
+const WEATHER_API_URL = import.meta.env.VITE_WEATHER_API_URL;
+const GEOCODING_API_URL = import.meta.env.VITE_GEOCODING_API_URL;
+const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
+
 const REQUEST_TIMEOUT_MS = 15000;
 const CACHE_TTL = {
   currentWeather: 10 * 60 * 1000,
@@ -25,11 +27,11 @@ export class WeatherApiError extends Error {
 }
 
 function buildUrl(baseUrl, path, params) {
-  const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
+  const apiKey = API_KEY;
   if (!apiKey) {
     throw new WeatherApiError(
       "missing-api-key",
-      "OpenWeather is not configured. Set VITE_OPENWEATHER_API_KEY in .env.local.",
+      "OpenWeather is not response. Please try again",
     );
   }
 
