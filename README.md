@@ -4,7 +4,7 @@ WeatherEarth is a responsive, client-rendered weather dashboard built with React
 and OpenWeather. It brings current conditions, forecast details, air quality, and
 weather analytics together in one frontend-only application.
 
-**Live demo:** [weatherearth.netlify.app](https://weatherearth.netlify.app/)
+**Live demo:** [weatherearth2.netlify.app](https://weatherearth2.netlify.app/)
 
 ## Screenshots
 
