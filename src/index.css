@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --weather-page: #f3f6f7;
+  --weather-surface: #ffffff;
+  --weather-soft: #f6f9fa;
+  --weather-ink: #172a32;
+  --weather-muted: #586a72;
+  --weather-line: #e4ebed;
+  --weather-accent: #147d78;
+  --weather-accent-strong: #0c625f;
+  --weather-accent-soft: #e7f4f2;
+  --weather-forest: #176f6b;
+  --weather-forest-hover: #0e5956;
+  --weather-warning-bg: #fff4e5;
+  --weather-warning: #8a5717;
+  --aqi-good: #236a46;
+  --aqi-fair: #7e6400;
+  --aqi-moderate: #9c4b13;
+  --aqi-poor: #a33232;
+  --aqi-very-poor: #68348d;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --weather-page: #111a1e;
+  --weather-surface: #1a272c;
+  --weather-soft: #202f34;
+  --weather-ink: #edf4f4;
+  --weather-muted: #9aaeb3;
+  --weather-line: #2b3a3f;
+  --weather-accent: #7dd2c6;
+  --weather-accent-strong: #a4e7de;
+  --weather-accent-soft: #243d3e;
+  --weather-forest: #176f6b;
+  --weather-forest-hover: #0e5956;
+  --weather-warning-bg: #493a26;
+  --weather-warning: #f1c47b;
+  --aqi-good: #87d3a5;
+  --aqi-fair: #f0d26f;
+  --aqi-moderate: #ffb27f;
+  --aqi-poor: #ff9494;
+  --aqi-very-poor: #d2a0f0;
+}
+
+@theme inline {
+  --color-page: var(--weather-page);
+  --color-surface: var(--weather-surface);
+  --color-soft: var(--weather-soft);
+  --color-ink: var(--weather-ink);
+  --color-muted: var(--weather-muted);
+  --color-line: var(--weather-line);
+  --color-accent: var(--weather-accent);
+  --color-accent-strong: var(--weather-accent-strong);
+  --color-accent-soft: var(--weather-accent-soft);
+  --color-forest: var(--weather-forest);
+  --color-forest-hover: var(--weather-forest-hover);
+  --color-warning-bg: var(--weather-warning-bg);
+  --color-warning: var(--weather-warning);
+  --color-warm: #c67842;
+  --color-cool: #538ba9;
+  --font-sans:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --shadow-card: 0 5px 20px rgb(22 46 52 / 3%);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button {
+    color: inherit;
+  }
+
+  ::selection {
+    color: var(--weather-accent-strong);
+    background: var(--weather-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
