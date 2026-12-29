@@ -1,6 +1,15 @@
-const WEATHER_API_URL = import.meta.env.VITE_WEATHER_API_URL;
-const GEOCODING_API_URL = import.meta.env.VITE_GEOCODING_API_URL;
-const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
+const IS_DEVELOPMENT = import.meta.env.DEV;
+const WEATHER_API_URL = IS_DEVELOPMENT
+  ? import.meta.env.VITE_WEATHER_API_URL ||
+    "https://api.openweathermap.org/data/2.5"
+  : "/api/data/2.5";
+const GEOCODING_API_URL = IS_DEVELOPMENT
+  ? import.meta.env.VITE_GEOCODING_API_URL ||
+    "https://api.openweathermap.org/geo/1.0"
+  : "/api/geo/1.0";
+const API_KEY = IS_DEVELOPMENT
+  ? import.meta.env.VITE_OPENWEATHER_API_KEY
+  : "";
 
 const REQUEST_TIMEOUT_MS = 15000;
 const CACHE_TTL = {
@@ -27,15 +36,17 @@ export class WeatherApiError extends Error {
 }
 
 function buildUrl(baseUrl, path, params) {
-  const apiKey = API_KEY;
-  if (!apiKey) {
-    throw new WeatherApiError(
-      "missing-api-key",
-      "OpenWeather is not response. Please try again",
-    );
+  const query = new URLSearchParams(params);
+  if (IS_DEVELOPMENT) {
+    if (!API_KEY) {
+      throw new WeatherApiError(
+        "missing-api-key",
+        "OpenWeather API key is not configured for local development.",
+      );
+    }
+    query.set("appid", API_KEY);
   }
 
-  const query = new URLSearchParams({ ...params, appid: apiKey });
   return `${baseUrl}/${path}?${query.toString()}`;
 }
 
@@ -167,6 +178,16 @@ async function request(baseUrl, path, params, ttl, signal, validate) {
       }
 
       if (!response.ok) {
+        if (response.status === 503) {
+          const errorData = await response.json().catch(() => null);
+          if (errorData?.code === "missing_api_key") {
+            throw new WeatherApiError(
+              "missing-api-key",
+              "Weather service is not configured. Set OPENWEATHER_API_KEY in Netlify environment variables.",
+              response.status,
+            );
+          }
+        }
         throw getHttpError(response.status);
       }
 

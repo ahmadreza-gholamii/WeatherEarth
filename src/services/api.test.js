@@ -178,6 +178,18 @@ describe("OpenWeather service", () => {
     );
   });
 
+  it("explains when the Netlify server-side API key is not configured", async () => {
+    fetch.mockResolvedValue(jsonResponse({ code: "missing_api_key" }, 503));
+
+    await expect(getCurrentWeather({ lat: 22, lon: 33 })).rejects.toMatchObject(
+      {
+        name: "WeatherApiError",
+        code: "missing-api-key",
+        status: 503,
+      },
+    );
+  });
+
   it("reports network failures with a stable service error", async () => {
     fetch.mockRejectedValue(new TypeError("network failure"));
 
@@ -248,12 +260,17 @@ describe("OpenWeather service", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("requires the public Vite API key configuration", async () => {
+  it("requires the local Vite API key configuration", async () => {
     vi.stubEnv("VITE_OPENWEATHER_API_KEY", "");
+    vi.resetModules();
+    const {
+      WeatherApiError: ApiErrorWithoutKey,
+      getCurrentWeather: getCurrentWeatherWithoutKey,
+    } = await import("./api");
 
-    await expect(getCurrentWeather({ lat: 1, lon: 2 })).rejects.toBeInstanceOf(
-      WeatherApiError,
-    );
+    await expect(
+      getCurrentWeatherWithoutKey({ lat: 1, lon: 2 }),
+    ).rejects.toBeInstanceOf(ApiErrorWithoutKey);
     expect(fetch).not.toHaveBeenCalled();
   });
 });
