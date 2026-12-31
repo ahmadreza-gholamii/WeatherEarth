@@ -96,13 +96,14 @@ exports.handler = async (event) => {
     return jsonResponse(405, { code: "method_not_allowed" });
   }
 
-  const requestUrl = new URL(
-    event.path,
-    "https://weather-earth.netlify.app",
-  );
-  const endpoint = endpoints[
-    requestUrl.pathname.replace("/.netlify/functions/weather", "")
-  ];
+  const requestUrl = new URL(event.path, "https://weather-earth.netlify.app");
+  const functionPrefix = "/.netlify/functions/weather";
+  const endpointPath = requestUrl.pathname.startsWith(`${functionPrefix}/`)
+    ? requestUrl.pathname.slice(functionPrefix.length)
+    : requestUrl.pathname.startsWith("/api/")
+      ? requestUrl.pathname.slice("/api".length)
+      : "";
+  const endpoint = endpoints[endpointPath];
 
   if (!endpoint) {
     return jsonResponse(404, { code: "not_found" });

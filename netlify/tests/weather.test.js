@@ -4,10 +4,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const require = createRequire(import.meta.url);
 const { handler } = require("../functions/weather.js");
 
-function event(path, queryStringParameters = {}, httpMethod = "GET") {
+function event(
+  path,
+  queryStringParameters = {},
+  httpMethod = "GET",
+  routePrefix = "/.netlify/functions/weather",
+) {
   return {
     httpMethod,
-    path: `/.netlify/functions/weather${path}`,
+    path: `${routePrefix}${path}`,
     queryStringParameters,
   };
 }
@@ -43,6 +48,31 @@ describe("Netlify weather function", () => {
       "server-only-key",
     );
     expect(result.body).toBe('{"list":[]}');
+  });
+
+  it("resolves the public API route used by Netlify rewrites", async () => {
+    vi.stubEnv("OPENWEATHER_API_KEY", "server-only-key");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response('{"list":[]}', {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+
+    const result = await handler(
+      event(
+        "/data/2.5/weather",
+        { lat: "35", lon: "51", units: "metric" },
+        "GET",
+        "/api",
+      ),
+    );
+
+    expect(result.statusCode).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("returns an explicit configuration error if the server key is missing", async () => {
