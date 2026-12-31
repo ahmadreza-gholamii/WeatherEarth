@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { handler } = require("./weather.js");
+const { handler } = require("../functions/weather.js");
 
 function event(path, queryStringParameters = {}, httpMethod = "GET") {
   return {
